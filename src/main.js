@@ -1,3 +1,4 @@
+import { initLiveInsightCard } from './insightCard.js';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import './style.css';
@@ -384,3 +385,5 @@ function animate(nowMs) {
 }
 
 requestAnimationFrame(animate);
+
+initLiveInsightCard();
