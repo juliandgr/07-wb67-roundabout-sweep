@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self';" />
+    <meta name="referrer" content="no-referrer" />
+    <title>Roundabout Swept Path — WB-67 Diorama</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="loading-screen" class="loading-screen" role="status" aria-live="polite">
+      <div class="loading-card">
+        <div class="loading-spinner" aria-hidden="true"></div>
+        <span class="loading-title">Roundabout Swept Path</span>
+        <span class="loading-sub" id="loading-sub">Preparing coastal roundabout…</span>
+      </div>
+    </div>
+
+    <div id="canvas-container"></div>
+
+    <!-- Top Header -->
+    <header class="hud-header">
+      <div class="title-block">
+        <span class="eyebrow">Conceptual Field Simulation</span>
+        <h1>Roundabout Swept Path</h1>
+      </div>
+      <div class="header-actions">
+        <div class="status-pill is-clear" id="status-pill" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span id="status-text">Clear in Lane</span>
+        </div>
+        <div class="unit-toggle" role="group" aria-label="Unit system">
+          <button type="button" id="btn-unit-us" class="is-active" data-unit="us">US</button>
+          <button type="button" id="btn-unit-si" data-unit="si">SI</button>
+        </div>
+        <button
+          type="button"
+          id="btn-panel-toggle"
+          class="icon-btn panel-toggle-mobile"
+          title="Toggle controls"
+          aria-label="Toggle controls"
+          aria-expanded="true"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Primary Telemetry Strip -->
+    <aside class="telemetry-strip" aria-label="Live swept-path telemetry">
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Vehicle</span><span class="lbl-short">VEH</span></span>
+        <span class="metric-value" id="metric-veh">WB-67</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">ICD Diameter</span><span class="lbl-short">ICD</span></span>
+        <span class="metric-value" id="metric-icd">-- ft</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Off-Tracking</span><span class="lbl-short">OFF</span></span>
+        <span class="metric-value" id="metric-off">-- ft</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Sweep Width</span><span class="lbl-short">SWP</span></span>
+        <span class="metric-value" id="metric-sweep">-- ft</span>
+      </div>
+      <div class="metric">
+        <span class="metric-label"><span class="lbl-full">Curb Margin</span><span class="lbl-short">MRG</span></span>
+        <span class="metric-value" id="metric-margin">-- ft</span>
+      </div>
+    </aside>
+
+    <!-- Interactive Control Panel -->
+    <section class="control-panel" id="control-panel" aria-label="Simulation controls">
+      <div class="panel-section">
+        <div class="section-label">Scenarios</div>
+        <div class="preset-row">
+          <button type="button" class="preset-btn is-active" data-preset="standard">Clear Fit</button>
+          <button type="button" class="preset-btn" data-preset="apron">WB-67 Apron</button>
+          <button type="button" class="preset-btn" data-preset="strike">Curb Strike</button>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-icd">Inscribed Circle (ICD)</label>
+            <span class="ctrl-val" id="val-icd">130 ft</span>
+          </div>
+          <input id="ctrl-icd" type="range" min="92" max="155" step="2" value="130" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-lane">Circulating Lane Width</label>
+            <span class="ctrl-val" id="val-lane">18 ft</span>
+          </div>
+          <input id="ctrl-lane" type="range" min="14" max="22" step="1" value="18" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-apron">Truck Apron Width</label>
+            <span class="ctrl-val" id="val-apron">12 ft</span>
+          </div>
+          <input id="ctrl-apron" type="range" min="4" max="16" step="1" value="12" />
+        </div>
+
+        <div class="control-row">
+          <div class="control-head">
+            <label for="ctrl-veh">Design Vehicle</label>
+            <span class="ctrl-val" id="val-veh">WB-67</span>
+          </div>
+          <select id="ctrl-veh">
+            <option value="SU30" selected>SU-30 Box Truck (30 ft)</option>
+            <option value="WB40">WB-40 Semi (45.5 ft)</option>
+            <option value="WB67">WB-67 Tractor-Trailer (73.5 ft)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="panel-section">
+        <div class="section-label">Camera View</div>
+        <div class="preset-row">
+          <button type="button" class="cam-btn is-active" data-cam="overview">Overview</button>
+          <button type="button" class="cam-btn" data-cam="plan">Top Plan</button>
+          <button type="button" class="cam-btn" data-cam="apron">Apron</button>
+        </div>
+      </div>
+
+      <div class="panel-section toggles-grid">
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-sweep" checked />
+          <span>Swept Path</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-drive" checked />
+          <span>Auto-Drive</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-apron-hl" checked />
+          <span>Apron Zone</span>
+        </label>
+        <label class="toggle-chip">
+          <input type="checkbox" id="chk-turn" />
+          <span>Exit North</span>
+        </label>
+      </div>
+
+      <div class="panel-note" id="panel-advisory">
+        Watch rear trailer wheels off-track inward as the tractor-trailer circulates. Terracotta truck apron accommodates oversize wheel sweep without hitting the raised center island.
+      </div>
+    </section>
+
+    <!-- Recording Progress Overlay -->
+    <div class="record-banner" id="record-banner" hidden>
+      <span class="rec-dot"></span>
+      <span id="record-status-text">Recording 1:1 2K orbit… 0%</span>
+      <button type="button" id="btn-record-stop" class="btn-stop">Stop</button>
+    </div>
+
+    <!-- Discreet Export Dialog -->
+    <div class="modal-backdrop" id="record-modal" hidden>
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="record-modal-title">
+        <div class="modal-head">
+          <h2 id="record-modal-title">Export Showcase Clip</h2>
+          <button type="button" id="btn-record-close" class="icon-btn" aria-label="Close">×</button>
+        </div>
+        <p class="modal-desc">
+          Runs a smooth 16-second automated orbit and downloads the composited canvas recording (H.264/VP8 preferred). Press <code>R</code> anytime to toggle.
+        </p>
+        <div class="aspect-options" role="radiogroup" aria-label="Aspect ratio">
+          <button type="button" class="aspect-btn is-active" data-aspect="1:1">
+            <strong>1:1 Square</strong>
+            <span id="lbl-aspect-1x1">1440 × 1440</span>
+          </button>
+          <button type="button" class="aspect-btn" data-aspect="16:9">
+            <strong>16:9 Wide</strong>
+            <span id="lbl-aspect-16x9">2560 × 1440</span>
+          </button>
+        </div>
+        <div class="res-options" role="radiogroup" aria-label="Resolution">
+          <button type="button" class="res-btn" data-res="1080p">
+            <strong>1080p</strong>
+            <span>16 Mbps</span>
+          </button>
+          <button type="button" class="res-btn is-active" data-res="2k">
+            <strong>2K QHD</strong>
+            <span>28 Mbps</span>
+          </button>
+          <button type="button" class="res-btn" data-res="4k">
+            <strong>4K UHD</strong>
+            <span>48 Mbps</span>
+          </button>
+        </div>
+        <p class="mobile-hint" id="mobile-rec-hint" hidden>
+          Tip: Desktop Chrome delivers smoother frame pacing for 2K/4K export.
+        </p>
+        <div class="modal-actions">
+          <button type="button" id="btn-record-cancel" class="btn-secondary">Cancel</button>
+          <button type="button" id="btn-record-start" class="btn-primary">Start 16s Recording</button>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="fps-pill"
+      class="fps-pill"
+      title="Click to minimize/expand FPS readout"
+      aria-label="Toggle FPS counter"
+    >
+      <span class="fps-dot" id="fps-dot"></span>
+      <span id="fps-text">-- FPS</span>
+    </button>
+
+    <!-- Discreet Info / Disclaimer & Credit Footer -->
+    <footer class="hud-footer">
+      <span class="footer-copy">
+        <strong>Educational visualization only</strong> — not for roundabout geometric design, turning-template approval, or PE sign-off.
+        Always verify with AASHTO / NCHRP 1043 guidance and CAD swept-path software.
+        <span class="footer-credit">· Created by Julian Gomez</span>
+      </span>
+      <span class="footer-right">
+        <span class="kbd-hint">Drag to orbit · Scroll/pinch to zoom</span>
+        <button
+          type="button"
+          id="btn-footer-rec"
+          class="footer-rec-btn"
+          title="Export showcase clip (R)"
+          aria-label="Open video export"
+        >
+          <span class="footer-rec-dot" aria-hidden="true"></span>
+          <span>Rec</span>
+        </button>
+      </span>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
